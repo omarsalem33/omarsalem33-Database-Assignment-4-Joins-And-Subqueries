@@ -21,4 +21,17 @@ FROM academic.Departments AS D
 LEFT JOIN academic.Courses AS C
 ON D.Id = C.DepartmentId
 ORDER BY D.Name ASC, C.Title ASC
-	
+
+-- task 3 ---------------------------------------------------------------------
+SELECT 
+	S.StudentNumber AS [Student No] ,
+	U.FirstName + ' ' +U.LastName AS [Full Name],
+	U.Email AS Email,
+	COALESCE(NULLIF(LTRIM(RTRIM(U.PhoneNumber)), ''), 'Not Provided') AS Phone,
+	S.AdmissionDate,
+	DATEDIFF(day, CAST(S.AdmissionDate AS date), CAST(GETUTCDATE() AS date)) AS [Days Since Admission],
+	S.CurrentGpa AS GPA
+FROM [identity].[StudentProfiles] AS S
+LEFT JOIN [identity].[Users] AS U
+ON S.UserId = U.Id
+ORDER BY S.StudentNumber ASC 
