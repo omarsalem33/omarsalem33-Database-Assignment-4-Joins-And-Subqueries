@@ -35,3 +35,21 @@ FROM [identity].[StudentProfiles] AS S
 LEFT JOIN [identity].[Users] AS U
 ON S.UserId = U.Id
 ORDER BY S.StudentNumber ASC 
+
+
+
+-- task 4 ---------------------------------------------------------------------
+SELECT 
+	C.Code AS [Code],
+    C.Title AS [Course],
+    C.CreditHours AS [Credit Hours],
+    C.Price AS [Price]
+FROM academic.Courses AS C
+WHERE 
+	C.IsActive = 1 AND
+	NOT EXISTS(
+		SELECT 1
+		FROM[content].[CourseModules] AS M
+		WHERE C.Id = M.CourseId
+	)
+ORDER BY C.Title ASC, C.CreditHours ASC
