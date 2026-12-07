@@ -53,3 +53,24 @@ WHERE
 		WHERE C.Id = M.CourseId
 	)
 ORDER BY C.Title ASC, C.CreditHours ASC
+
+
+-- task 5 ---------------------------------------------------------------------
+
+SELECT 
+	S.StudentNumber AS [Student No],
+	I.InvoiceNumber AS Invoice,
+	I.TotalAmount AS Total,
+	I.PaidAmount AS Paid,
+	I.TotalAmount - I.PaidAmount AS Remaining,
+	I.DueAtUtc AS [Due (UTC)],
+	DATEDIFF(DAY, CAST(GETUTCDATE() AS DATE), CAST(I.DueAtUtc AS DATE)) AS [Days Until Due]
+FROM [identity].[StudentProfiles]AS S
+INNER JOIN [finance].[Invoices] AS I
+ON I.StudentId = S.Id
+WHERE
+	(I.TotalAmount - I.PaidAmount) > 0 
+	AND I.PaidAmount < I.TotalAmount
+ORDER BY 
+Remaining DESC,
+    I.InvoiceNumber ASC;
