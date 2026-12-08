@@ -227,3 +227,52 @@ ORDER BY
     [Instructor] ASC,
     c.Title ASC,
     s.SectionCode ASC;
+
+
+-- task 11 ---------------------------------------------------------------------
+SELECT * FROM [academic].[Courses]
+SELECT * FROM [identity].[StudentProfiles]
+SELECT * FROM [delivery].[Sections]
+SELECT * FROM [identity].[Users]
+SELECT * FROM [delivery].[Enrollments]
+
+SELECT 
+    SP.StudentNumber AS [Student No],
+    CONCAT_WS(' ', U.FirstName, U.LastName) AS [Name],
+    C.Code AS [Code],
+    C.Title AS [Course],
+    S.SectionCode AS [Section],
+    C.PassingScore AS [Pass Mark],
+    E.FinalScore AS [Score],
+    E.FinalScore - C.PassingScore AS [Difference],
+    CASE
+        WHEN E.FinalScore IS NULL THEN 'Pending'
+        WHEN E.FinalScore >= C.PassingScore THEN 'Passed'
+        ELSE 'Failed'
+    END AS [Result]
+FROM [delivery].[Enrollments] AS E
+INNER JOIN [identity].[StudentProfiles] AS SP
+ON E.StudentId = SP.Id
+INNER JOIN [identity].[Users] AS U
+ON U.Id = SP.UserId
+INNER JOIN [delivery].[Sections] AS S
+ON S.Id = E.SectionId
+INNER JOIN [academic].[Courses] AS C
+ON S.CourseId = C.Id
+WHERE C.PassingScore IS NOT NULL
+ORDER BY 
+    C.Title ASC,
+    E.FinalScore DESC;
+
+
+
+
+
+
+
+
+
+
+
+
+
