@@ -264,10 +264,34 @@ ORDER BY
     C.Title ASC,
     E.FinalScore DESC;
 
+-- task 12 ---------------------------------------------------------------------
+SELECT * FROM [academic].[Courses]
+SELECT * FROM [delivery].[Sections]
 
 
-
-
+SELECT
+    C.Title AS Course,
+    S.SectionCode AS Section,
+    S.Capacity,
+    COUNT(E.Id) AS [Seats Taken],
+    S.Capacity - COUNT(E.Id) AS [Seats Left],
+    CAST(COUNT(E.Id) * 100.0 / NULLIF(S.Capacity, 0) AS DECIMAL(10, 2)) AS [Occupancy %]
+FROM [academic].[Courses] AS C
+INNER JOIN [delivery].[Sections] AS S
+    ON C.Id = S.CourseId
+INNER JOIN [delivery].[Enrollments] AS E
+    ON S.Id = E.SectionId
+WHERE C.IsActive = 1
+GROUP BY
+    C.Id,
+    C.Title,
+    S.Id,
+    S.SectionCode,
+    S.Capacity
+HAVING COUNT(E.Id) >= 20
+ORDER BY
+    [Occupancy %] DESC,
+    S.SectionCode ASC;
 
 
 
