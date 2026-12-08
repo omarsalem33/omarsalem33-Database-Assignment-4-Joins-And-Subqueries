@@ -343,4 +343,22 @@ ORDER BY
     [Year] ASC,
     [Month #] ASC;
 
+-- task 15 ---------------------------------------------------------------------
+
+SELECT 
+    C.Code,
+    C.Title ,
+    C.Price
+FROM academic.Courses  AS C
+WHERE 
+    C.IsActive = 1
+    AND C.Price > (
+        SELECT 
+            AVG(C2.Price)
+        FROM academic.Courses AS C2
+        WHERE C2.IsActive = 1
+    )
+ORDER BY
+    C.Price DESC,
+    C.Code ASC;
 
