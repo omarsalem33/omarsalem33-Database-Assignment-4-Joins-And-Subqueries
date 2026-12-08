@@ -293,7 +293,33 @@ ORDER BY
     [Occupancy %] DESC,
     S.SectionCode ASC;
 
-
+-- task 13 ---------------------------------------------------------------------
+SELECT
+    C.Code,
+    C.Title AS Course,
+    COUNT(E.FinalScore) AS Graded,
+    MAX(E.FinalScore) AS [Highest],
+    MIN(E.FinalScore) AS [Lowest],
+    CAST(AVG(E.FinalScore) AS DECIMAL(10, 2)) AS [Average],
+    SUM(CASE WHEN E.FinalScore >= C.PassingScore THEN 1 ELSE 0 END) AS [Passed],
+    SUM(CASE WHEN E.FinalScore < C.PassingScore THEN 1 ELSE 0 END) AS [Failed]
+FROM [academic].[Courses] AS C
+INNER JOIN [delivery].[Sections] AS S
+ON S.CourseId = C.Id
+INNER JOIN [delivery].[Enrollments] AS E
+ON E.SectionId = S.Id
+WHERE C.IsActive = 1 AND E.FinalScore IS NOT NULL
+GROUP BY
+    C.Id,
+    C.Code,
+    C.Title,
+    C.PassingScore
+HAVING 
+    COUNT(E.FinalScore) >= 10
+    AND AVG(E.FinalScore) >= 85
+ORDER BY
+    [Average] DESC,
+    C.Code ASC
 
 
 
