@@ -321,8 +321,26 @@ ORDER BY
     [Average] DESC,
     C.Code ASC
 
+-- task 14 ---------------------------------------------------------------------
 
-
-
+SELECT 
+    YEAR(E.EnrolledAtUtc) AS [Year],
+    MONTH(E.EnrolledAtUtc) AS [Month #],
+    DATENAME(MONTH, E.EnrolledAtUtc) AS [Month],
+    COUNT(E.Id) AS Enrollments,
+    COUNT(DISTINCT E.StudentId) AS Students,
+    COUNT(DISTINCT S.CourseId) AS Courses
+FROM [delivery].[Enrollments] AS E
+INNER JOIN [delivery].[Sections] AS S
+ON S.Id = E.SectionId
+WHERE YEAR(E.EnrolledAtUtc) = YEAR(GETUTCDATE()) 
+GROUP BY 
+    YEAR(E.EnrolledAtUtc) ,
+    MONTH(E.EnrolledAtUtc) ,
+    DATENAME(MONTH, E.EnrolledAtUtc) 
+HAVING COUNT(E.Id) >= 20
+ORDER BY
+    [Year] ASC,
+    [Month #] ASC;
 
 
