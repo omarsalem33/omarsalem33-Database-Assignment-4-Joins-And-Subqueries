@@ -381,3 +381,27 @@ ORDER BY
     [Credit Hours] DESC,
     [Price] DESC,
     [Code] ASC;
+
+-- task 17 ---------------------------------------------------------------------
+WITH RankedPrices AS (
+    SELECT
+        C.Code,
+        C.Title,
+        C.CreditHours,
+        C.Price,
+        DENSE_RANK() OVER (ORDER BY C.Price DESC) AS PriceRank
+    FROM [academic].[Courses] AS C
+    WHERE C.IsActive = 1
+      AND C.Price IS NOT NULL
+)
+SELECT
+    Code AS [Code],
+    Title AS [Course],
+    CreditHours AS [Credit Hours],
+    Price AS [Price]
+FROM RankedPrices
+WHERE PriceRank = 2
+ORDER BY
+    [Credit Hours] DESC,
+    [Course] ASC,
+    [Code] ASC;
