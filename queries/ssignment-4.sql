@@ -405,3 +405,34 @@ ORDER BY
     [Credit Hours] DESC,
     [Course] ASC,
     [Code] ASC;
+
+-- task 18 ---------------------------------------------------------------------
+
+WITH RankedByDept AS (
+    SELECT
+        D.Name AS [Department],
+        C.Code AS [Code],
+        C.Title AS [Course],
+        C.Price AS [Price],
+        DENSE_RANK() OVER (
+            PARTITION BY C.DepartmentId
+            ORDER BY C.Price DESC
+        ) AS PriceRankInDept
+    FROM [academic].[Courses] AS C
+    INNER JOIN [academic].[Departments] AS D
+        ON C.DepartmentId = D.Id
+    WHERE C.IsActive = 1
+      AND C.Price IS NOT NULL
+)
+SELECT
+    [Department],
+    [Code],
+    [Course],
+    [Price]
+FROM RankedByDept
+WHERE PriceRankInDept = 1
+ORDER BY
+    [Department] ASC,
+    [Course] ASC,
+    [Code] ASC;
+
