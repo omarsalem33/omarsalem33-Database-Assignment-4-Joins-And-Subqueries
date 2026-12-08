@@ -146,3 +146,27 @@ INNER JOIN delivery.Sections AS S
 ORDER BY
     E.FinalScore DESC,
     SP.StudentNumber ASC;
+
+
+-- task 8 ---------------------------------------------------------------------
+SELECT * FROM [identity].Users
+SELECT * FROM [identity].StudentProfiles
+SELECT * FROM [delivery].Enrollments
+SELECT * FROM [delivery].Sections
+
+SELECT 
+	SP.StudentNumber AS [Student No],
+	U.FirstName + ' ' + U.LastName AS [FullName],
+	S.Id AS [Section],
+	E.EnrolledAtUtc AS [Enrolled At (UTC)],
+	E.FinalScore AS [Final Score],
+	COALESCE(NULLIF(LTRIM(RTRIM(E.FinalGrade)), ''), 'Pending') AS [Grade]
+FROM [identity].StudentProfiles AS SP
+INNER JOIN [identity].Users U
+ON U.Id = SP.UserId
+INNER JOIN delivery.Enrollments AS E
+ON E.StudentId = SP.Id
+INNER JOIN [delivery].Sections AS S
+ON E.SectionId = S.Id
+
+ORDER BY [Final Score] DESC,[Student No] ASC
