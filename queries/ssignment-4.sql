@@ -170,3 +170,28 @@ INNER JOIN [delivery].Sections AS S
 ON E.SectionId = S.Id
 
 ORDER BY [Final Score] DESC,[Student No] ASC
+
+
+-- task 9 ---------------------------------------------------------------------
+
+
+SELECT
+    c.Title AS [Course],
+    m.Title AS [Module],
+    l.Title AS [Lesson],
+    COALESCE(l.EstimatedMinutes, 0) AS [Minutes],
+    CASE
+        WHEN m.Id IS NULL THEN 'Module Missing'
+        WHEN l.Id IS NULL THEN 'Lesson Missing'
+        WHEN l.IsPublished = 1 THEN 'Ready'
+        ELSE 'Draft'
+    END AS [Status]
+FROM [academic].[Courses] as c
+LEFT JOIN [content].[CourseModules] as m
+    ON m.CourseId = c.Id
+LEFT JOIN [content].[Lessons] as l
+    ON l.ModuleId = m.Id
+ORDER BY
+    c.Title ASC,
+    m.SortOrder ASC,
+    l.SortOrder ASC;
