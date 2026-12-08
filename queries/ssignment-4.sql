@@ -362,3 +362,22 @@ ORDER BY
     C.Price DESC,
     C.Code ASC;
 
+-- task 16 ---------------------------------------------------------------------
+WITH TopRankedLevels AS(
+    SELECT  
+        C.Code,C.Title,C.CreditHours,C.Price,
+        DENSE_RANK() OVER (ORDER BY C.CreditHours DESC) AS LevelRank
+    FROM academic.Courses AS C
+    WHERE C.IsActive = 1 AND C.CreditHours IS NOT NULL
+) 
+SELECT 
+    Code , 
+    Title AS Course,
+    CreditHours AS [Credit Hours],
+    Price
+FROM TopRankedLevels
+WHERE LevelRank <= 2
+ORDER BY
+    [Credit Hours] DESC,
+    [Price] DESC,
+    [Code] ASC;
