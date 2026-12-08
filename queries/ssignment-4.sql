@@ -174,7 +174,7 @@ ORDER BY [Final Score] DESC,[Student No] ASC
 
 -- task 9 ---------------------------------------------------------------------
 
-
+	
 SELECT
     c.Title AS [Course],
     m.Title AS [Module],
@@ -195,3 +195,35 @@ ORDER BY
     c.Title ASC,
     m.SortOrder ASC,
     l.SortOrder ASC;
+
+-- task 10 ---------------------------------------------------------------------
+
+select * from [delivery].[SectionInstructors]
+select * from [identity].[InstructorProfiles]
+
+SELECT
+    i.EmployeeNumber AS [Employee No],
+    u.FirstName + ' ' + u.LastName AS [Instructor],
+    i.AcademicTitle AS [Title],
+    c.Title AS [Course],
+    s.SectionCode AS [Section],
+    DATEDIFF(month, i.HireDate, CAST(SYSUTCDATETIME() AS DATE)) AS [Months of Service],
+    CASE
+        WHEN i.AcademicTitle IS NULL THEN NULL
+        WHEN i.AcademicTitle = 'Teaching Assistant' THEN 'Supporting Instructor'
+    ELSE 'Lead Instructor'
+END AS [Responsibility]
+FROM [identity].[InstructorProfiles] i
+inner join [identity].Users as u
+on i.UserId = u.Id
+LEFT JOIN [delivery].[SectionInstructors] si
+    ON si.InstructorId = i.Id
+LEFT JOIN [delivery].[Sections] s
+    ON s.Id = si.SectionId
+LEFT JOIN [academic].[Courses] c
+    ON c.Id = s.CourseId
+ORDER BY
+    i.HireDate ASC,
+    [Instructor] ASC,
+    c.Title ASC,
+    s.SectionCode ASC;
