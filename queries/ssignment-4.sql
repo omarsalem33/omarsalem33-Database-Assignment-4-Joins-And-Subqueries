@@ -34,7 +34,7 @@ SELECT
 FROM [identity].[StudentProfiles] AS S
 LEFT JOIN [identity].[Users] AS U
 ON S.UserId = U.Id
-ORDER BY S.StudentNumber ASC 
+ORDER BY s.AdmissionDate DESC , S.StudentNumber ASC 
 
 
 
@@ -52,7 +52,7 @@ WHERE
 		FROM[content].[CourseModules] AS M
 		WHERE C.Id = M.CourseId
 	)
-ORDER BY C.Title ASC, C.CreditHours ASC
+ORDER BY  C.CreditHours DESC, C.Title ASC
 
 
 -- task 5 ---------------------------------------------------------------------
@@ -157,7 +157,7 @@ SELECT * FROM [delivery].Sections
 SELECT 
 	SP.StudentNumber AS [Student No],
 	U.FirstName + ' ' + U.LastName AS [FullName],
-	S.Id AS [Section],
+	S.SectionCode AS [Section],
 	E.EnrolledAtUtc AS [Enrolled At (UTC)],
 	E.FinalScore AS [Final Score],
 	COALESCE(NULLIF(LTRIM(RTRIM(E.FinalGrade)), ''), 'Pending') AS [Grade]
@@ -209,7 +209,7 @@ SELECT
     s.SectionCode AS [Section],
     DATEDIFF(month, i.HireDate, CAST(SYSUTCDATETIME() AS DATE)) AS [Months of Service],
     CASE
-        WHEN i.AcademicTitle IS NULL THEN NULL
+        WHEN si.IsPrimary = 0 THEN NULL
         WHEN i.AcademicTitle = 'Teaching Assistant' THEN 'Supporting Instructor'
     ELSE 'Lead Instructor'
 END AS [Responsibility]
@@ -469,3 +469,30 @@ GROUP BY
 ORDER BY
     [Department Average] DESC,
     [Department] ASC;
+
+
+
+-- task 20 ---------------------------------------------------------------------
+
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+
+
+
+-- صفوف في A وليست في B
+SELECT s.Id, s.StudentNumber
+FROM [identity].StudentProfiles AS s
+INNER JOIN delivery.Enrollments AS e ON e.StudentId = s.Id
+EXCEPT
+SELECT s.Id, s.StudentNumber
+FROM [identity].StudentProfiles AS s
+WHERE EXISTS (SELECT 1 FROM delivery.Enrollments AS e WHERE e.StudentId = s.Id);
+
+-- صفوف في B وليست في A
+SELECT s.Id, s.StudentNumber
+FROM [identity].StudentProfiles AS s
+WHERE EXISTS (SELECT 1 FROM delivery.Enrollments AS e WHERE e.StudentId = s.Id)
+EXCEPT
+SELECT s.Id, s.StudentNumber
+FROM [identity].StudentProfiles AS s
+INNER JOIN delivery.Enrollments AS e ON e.StudentId = s.Id;
